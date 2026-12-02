@@ -65,7 +65,7 @@ export default async function MenuItemPage({
               {item.category.name}
             </span>
             {item.isSample && (
-              <span className="rounded-full border border-[#F47A20]/50 bg-[#F47A20]/20 px-3 py-1 text-xs font-bold text-[#F47A20] uppercase">
+              <span className="rounded-full border border-[#F47A20]/75 bg-[#101010]/88 px-3 py-1 text-xs font-bold text-[#F47A20] uppercase">
                 SAMPLE ENTRY
               </span>
             )}

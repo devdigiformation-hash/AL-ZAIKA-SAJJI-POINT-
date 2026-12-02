@@ -176,7 +176,7 @@ export function Footer({ settings }: FooterProps) {
         </div>
 
         {/* Bottom Bar + Mandatory Creator Credit */}
-        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 text-xs text-[#FFF7EC]/60 sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-8 pb-10 text-xs text-[#FFF7EC]/60 sm:flex-row sm:items-center sm:pr-20 sm:pb-0">
           <p>
             © {new Date().getFullYear()} {settings.restaurantName}. All rights reserved. Prices in
             PKR.

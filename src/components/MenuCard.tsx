@@ -47,7 +47,7 @@ export function MenuCard({ item }: { item: MenuCardItem }) {
             {item.category.name}
           </span>
           {item.isSample && (
-            <span className="rounded-full border border-[#F47A20]/50 bg-[#F47A20]/20 px-2.5 py-1 text-[11px] font-bold tracking-wider text-[#F47A20] uppercase backdrop-blur-sm">
+            <span className="rounded-full border border-[#F47A20]/75 bg-[#101010]/88 px-2.5 py-1 text-[11px] font-bold tracking-wider text-[#F47A20] uppercase backdrop-blur-sm">
               SAMPLE
             </span>
           )}

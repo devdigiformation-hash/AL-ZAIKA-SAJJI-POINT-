@@ -106,12 +106,12 @@ export function Navbar({ sessionUser }: NavbarProps) {
 
           <Link
             href="/order"
-            className="inline-flex items-center gap-2 rounded-xl bg-[#C72026] px-3.5 py-2 text-xs font-semibold text-[#FFF7EC] shadow-md shadow-[#C72026]/25 transition hover:bg-[#b01b21] sm:px-4 sm:py-2.5 sm:text-sm"
+            className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#C72026] px-3 py-2 text-xs font-semibold text-[#FFF7EC] shadow-md shadow-[#C72026]/25 transition hover:bg-[#b01b21] sm:gap-2 sm:px-4 sm:py-2.5 sm:text-sm"
           >
-            <ShoppingBag className="h-4 w-4" />
+            <ShoppingBag className="h-4 w-4 shrink-0" />
             <span>Order Now</span>
             {totalCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#E7AD4E] px-1.5 text-[11px] font-bold text-[#101010]">
+              <span className="inline-flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-[#E7AD4E] px-1.5 text-[11px] font-bold text-[#101010]">
                 {totalCount}
               </span>
             )}

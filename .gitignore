@@ -1,0 +1,24 @@
+# Dependencies & Build
+node_modules/
+.next/
+out/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Vercel & Local Environment
+.vercel
+.env*
+!.env.example
+
+# Raw user-supplied source archives & huge raw clips (preserved locally on disk; optimized assets live in public/assets/)
+/*.mp4
+/*.zip
+/WhatsApp Image*.jpeg
+/WhatsApp Image*.jpg
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.tsbuildinfo

@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-charcoal: #101010;
+  --color-charcoal-elevated: #181615;
+  --color-charcoal-surface: #211D1B;
+  --color-brand-red: #C72026;
+  --color-brand-ember: #F47A20;
+  --color-brand-gold: #E7AD4E;
+  --color-brand-ivory: #FFF7EC;
+  --color-brand-grey: #737373;
+  --font-display: var(--font-display);
+  --font-sans: var(--font-sans);
+  --font-urdu: var(--font-urdu);
+}
+
+:root {
+  color-scheme: dark;
+  --bg-primary: #101010;
+  --bg-surface: #181615;
+  --bg-card: #211d1b;
+  --text-primary: #fff7ec;
+  --text-secondary: #d4c8b8;
+  --text-muted: #9e958a;
+  --accent-red: #c72026;
+  --accent-ember: #f47a20;
+  --accent-gold: #e7ad4e;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: #101010;
+  color: #fff7ec;
+}
+
+body {
+  background-color: #101010;
+  color: #fff7ec;
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display), Georgia, serif;
+}
+
+.font-urdu {
+  font-family: var(--font-urdu), "Noto Nastaliq Urdu", serif;
+  line-height: 2;
+}
+
+/* Accessible focus outline */
+:focus-visible {
+  outline: 2px solid #e7ad4e;
+  outline-offset: 2px;
+}
+
+/* Subtle charcoal ember ambient glow */
+.ember-glow {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(244, 122, 32, 0.14) 0%,
+    rgba(199, 32, 38, 0.08) 38%,
+    rgba(16, 16, 16, 0) 72%
+  );
+}
+
+.glass-panel {
+  background: rgba(16, 16, 16, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(231, 173, 78, 0.18);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

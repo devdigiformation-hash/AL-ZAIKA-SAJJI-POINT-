@@ -22,17 +22,17 @@ All brand artwork and three 1080p 24fps 10-second Google Flow source videos depl
 - **`public/assets/posters/`**:
   - `scene-1-exterior.{webp,jpg}`, `scene-2-chef-sajji.{webp,jpg}`, `scene-3-dining-feast.{webp,jpg}` (1920×1080). Only Scene 1 hero poster preloads initially.
 - **`public/assets/video/`**:
-  - `scene-1.mp4`, `scene-2.mp4`, `scene-3.mp4` — silent (`-an`), 1280×720 H.264 (`+faststart`) web fallback clips.
+  - `scene-1.mp4`, `scene-2.mp4`, `scene-3.mp4` — silent (`-an`), 1280×720 H.264 (`+faststart`, 24fps, 10.0s) clips derived directly from the owner's 1080p MP4s, driven via IntersectionObserver automatic visibility playback (start from 0s on entry, play at 1x speed, hold final frame at end, pause & reset on exit).
 - **`public/assets/restaurant/`**:
   - Six verified 1080p stills extracted from the supplied clips (`exterior-facade`, `entrance-interior-glow`, `hanging-sajji-skewers`, `chef-basting-charcoal`, `family-dining-feast`, `twin-sajji-platters`).
 - **`public/assets/menu/`**:
-  - Nine distinct 1080×1080 WebP culinary photographs (`1:1` square ratio, dark studio-balanced lighting) mapped 1:1 to every database `MenuItem` slug:
-    - `signature-whole-chicken-sajji.webp` (Generated studio photography)
-    - `twin-sajji-family-dastarkhwan.webp` (Owner Scene 3 1080p family feast framing — two whole Sajjis, pulao platter, green chutney, raita & naan basket)
-    - `charcoal-hanging-sajji-special.webp` (Generated studio photography)
-    - `half-chicken-sajji-portion.webp` (Pexels `#36895285` — Charcoal-roasted half chicken portion & lime on dark board)
-    - `zafrani-sajji-pulao-platter.webp` (Pexels `#9738983` — Fragrant golden seasoned basmati rice platter)
-    - `tandoori-naan-chutney-basket.webp` (Pexels `#28674556` — Blistered tandoori naan & paratha wicker basket)
-    - `charcoal-chicken-seekh-kabab.webp` (Generated studio photography — 4 charcoal chicken seekh skewers)
-    - `mint-chutney-raita-duo.webp` (Pexels `#37845143` — Fresh green coriander-mint chutney, chilled dahi raita & sliced onion-tomato salad)
-    - `fresh-lime-soda-mint.webp` (Pexels `#36268523` — Chilled sparkling mint lime cooler over dark slate)
+  - Nine cohesive 1080×1080 WebP dark-slate studio photographs (`1:1` square ratio, matte volcanic black stone & dark obsidian studio lighting matching Burger 11's cohesive presentation format) mapped 1:1 to every database `MenuItem` slug:
+    - `signature-whole-chicken-sajji.webp` (Dark-slate steel thaal studio render — 1 whole Sajji with lemon & onion rings)
+    - `twin-sajji-family-dastarkhwan.webp` (Dark-slate studio family feast — 2 whole Sajjis, saffron pulao platter, naan basket, mint chutney, cumin raita & salad; no diners)
+    - `charcoal-hanging-sajji-special.webp` (Dark-slate steel thaal herb-butter basted whole Sajji)
+    - `half-chicken-sajji-portion.webp` (Dark-relit charred timber — 1/2 chicken Sajji portion & lime wedges)
+    - `zafrani-sajji-pulao-platter.webp` (Dark-slate steel thaal studio render — aromatic golden cumin Sajji Pulao)
+    - `tandoori-naan-chutney-basket.webp` (Dark-studio woven basket of blistered tandoori naan)
+    - `charcoal-chicken-seekh-kabab.webp` (Dark-slate oval steel tray — 4 charcoal chicken seekh skewers)
+    - `mint-chutney-raita-duo.webp` (Dark obsidian tabletop — fresh green mint-coriander chutney, dahi raita edge & onion-tomato salad)
+    - `fresh-lime-soda-mint.webp` (Dark charcoal stone — chilled sparkling mint lime cooler)

@@ -22,7 +22,7 @@ interface CinematicScrollSectionProps {
   videoMp4: string;
   alt: string;
   preloadImmediate?: boolean;
-  variant: "hero" | "craft-zigzag" | "dining";
+  variant: "hero" | "split-right" | "split-left" | "craft-zigzag" | "dining";
   stages: StoryStage[];
   actions?: React.ReactNode;
   urduHeadline?: string;
@@ -233,7 +233,7 @@ export function CinematicScrollSection({
     return () => ro.disconnect();
   }, [reducedMotion]);
 
-  // GSAP ScrollTrigger scrub + pin aligned below sticky navbar
+  // GSAP ScrollTrigger scrub + responsive pin (Desktop pinned Hero + Desktop-centered Split; Mobile non-trapping)
   useEffect(() => {
     if (reducedMotion) return;
     const container = containerRef.current;
@@ -241,189 +241,289 @@ export function CinematicScrollSection({
     const canvas = canvasRef.current;
     if (!container || !pin || !canvas) return;
 
-    const ctx = gsap.context(() => {
+    const isHero = variant === "hero";
+
+    const applyProgress = (p: number) => {
+      const targetFrame = Math.min(
+        frameCount - 1,
+        Math.max(0, Math.round(p * (frameCount - 1)))
+      );
+      currentFrameIdxRef.current = targetFrame;
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${p})`;
+      }
+
+      const stageIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
+      if (activeStageRef.current !== stageIdx) {
+        activeStageRef.current = stageIdx;
+        setActiveStage(stageIdx);
+      }
+
+      if (lastDrawnFrameRef.current === targetFrame) return;
+      const c2d = canvas.getContext("2d");
+      if (!c2d) return;
+
+      let resolvedIdx = targetFrame;
+      let img = framesRef.current[targetFrame];
+      if (!img || !img.complete || img.naturalWidth === 0) {
+        for (let d = 1; d < frameCount; d++) {
+          const before = framesRef.current[targetFrame - d];
+          if (before && before.complete && before.naturalWidth > 0) {
+            img = before;
+            resolvedIdx = targetFrame - d;
+            break;
+          }
+          const after = framesRef.current[targetFrame + d];
+          if (after && after.complete && after.naturalWidth > 0) {
+            img = after;
+            resolvedIdx = targetFrame + d;
+            break;
+          }
+        }
+      }
+      if (
+        img &&
+        img.complete &&
+        img.naturalWidth > 0 &&
+        lastDrawnFrameRef.current !== resolvedIdx
+      ) {
+        drawImageCover(c2d, img, canvas.width, canvas.height);
+        lastDrawnFrameRef.current = resolvedIdx;
+      }
+    };
+
+    const mm = gsap.matchMedia();
+
+    mm.add("(min-width: 1024px)", () => {
+      if (isHero) {
+        const st = ScrollTrigger.create({
+          trigger: container,
+          start: "top 80",
+          end: () => `+=${Math.round(window.innerHeight * 1.25)}`,
+          pin,
+          pinSpacing: true,
+          scrub: 0.45,
+          anticipatePin: 1,
+          fastScrollEnd: true,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => applyProgress(self.progress),
+        });
+        return () => st.kill();
+      }
+
       const st = ScrollTrigger.create({
         trigger: container,
-        start: () => `top ${window.innerWidth >= 640 ? 80 : 64}`,
-        end: () => `+=${Math.round(window.innerHeight * 1.45)}`,
-        pin: pin,
+        start: () => {
+          const boxH = pin.getBoundingClientRect().height || 440;
+          const topOffset = Math.max(
+            96,
+            Math.round((window.innerHeight - 80 - boxH) / 2) + 80
+          );
+          return `top ${topOffset}`;
+        },
+        end: () => `+=${Math.round(window.innerHeight * 1.05)}`,
+        pin,
         pinSpacing: true,
         scrub: 0.45,
         anticipatePin: 1,
         fastScrollEnd: true,
         invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          const p = self.progress;
-          const targetFrame = Math.min(
-            frameCount - 1,
-            Math.max(0, Math.round(p * (frameCount - 1)))
-          );
-          currentFrameIdxRef.current = targetFrame;
-
-          if (progressBarRef.current) {
-            progressBarRef.current.style.transform = `scaleX(${p})`;
-          }
-
-          const stageIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-          if (activeStageRef.current !== stageIdx) {
-            activeStageRef.current = stageIdx;
-            setActiveStage(stageIdx);
-          }
-
-          if (lastDrawnFrameRef.current === targetFrame) return;
-          const c2d = canvas.getContext("2d");
-          if (!c2d) return;
-
-          let resolvedIdx = targetFrame;
-          let img = framesRef.current[targetFrame];
-          if (!img || !img.complete || img.naturalWidth === 0) {
-            for (let d = 1; d < frameCount; d++) {
-              const before = framesRef.current[targetFrame - d];
-              if (before && before.complete && before.naturalWidth > 0) {
-                img = before;
-                resolvedIdx = targetFrame - d;
-                break;
-              }
-              const after = framesRef.current[targetFrame + d];
-              if (after && after.complete && after.naturalWidth > 0) {
-                img = after;
-                resolvedIdx = targetFrame + d;
-                break;
-              }
-            }
-          }
-          if (
-            img &&
-            img.complete &&
-            img.naturalWidth > 0 &&
-            lastDrawnFrameRef.current !== resolvedIdx
-          ) {
-            drawImageCover(c2d, img, canvas.width, canvas.height);
-            lastDrawnFrameRef.current = resolvedIdx;
-          }
-        },
+        onUpdate: (self) => applyProgress(self.progress),
       });
       return () => st.kill();
-    }, containerRef);
+    });
 
-    return () => ctx.revert();
-  }, [frameCount, reducedMotion]);
+    mm.add("(max-width: 1023px)", () => {
+      const targetEl = isHero ? container : stageBoxRef.current ?? container;
+      const st = ScrollTrigger.create({
+        trigger: targetEl,
+        start: () => {
+          if (isHero) {
+            const navH = window.innerWidth >= 640 ? 80 : 64;
+            return `top ${navH}`;
+          }
+          return "top 88%";
+        },
+        end: () => {
+          if (isHero) {
+            return `bottom ${window.innerWidth >= 640 ? 120 : 96}`;
+          }
+          return "bottom 30%";
+        },
+        pin: false,
+        scrub: 0.35,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => applyProgress(self.progress),
+      });
+      return () => st.kill();
+    });
+
+    return () => mm.revert();
+  }, [frameCount, reducedMotion, variant]);
 
   const currentStage =
     stages[Math.min(activeStage, stages.length - 1)] ?? stages[0];
-  const isZigzag = variant === "craft-zigzag";
-  const align = isZigzag
-    ? activeStage % 2 === 1
-      ? "right"
-      : "left"
-    : currentStage?.align === "center"
-    ? "left"
-    : currentStage?.align ?? "left";
+  const isHero = variant === "hero";
+  const videoOnRight = variant === "split-right" || variant === "craft-zigzag";
+  const heroAlign =
+    currentStage?.align === "right" ? "lg:justify-end" : "lg:justify-start";
+
+  const visualMedia = (
+    <div
+      ref={stageBoxRef}
+      className={
+        isHero
+          ? "relative aspect-video w-full overflow-hidden bg-black lg:aspect-auto lg:h-full"
+          : "relative aspect-video w-full overflow-hidden rounded-[20px] border border-white/18 bg-black shadow-[0_20px_50px_rgba(0,0,0,0.45)]"
+      }
+    >
+      <Image
+        src={posterWebp}
+        alt={alt}
+        fill
+        sizes={isHero ? "100vw" : "(min-width: 1024px) 58vw, 100vw"}
+        priority={preloadImmediate}
+        className="object-cover"
+      />
+
+      {!reducedMotion && (
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full"
+        />
+      )}
+
+      {/* Scroll Stage Progress Line */}
+      <div
+        aria-hidden="true"
+        className="absolute right-0 bottom-0 left-0 z-20 h-1 bg-white/10"
+      >
+        <div
+          ref={progressBarRef}
+          className="h-full origin-left bg-gradient-to-r from-[#C72026] via-[#F47A20] to-[#E7AD4E]"
+          style={{ transform: "scaleX(0)" }}
+        />
+      </div>
+    </div>
+  );
+
+  const storyCard = (
+    <div
+      className={
+        isHero
+          ? "cinematic-glass lg:pointer-events-auto mx-auto w-full max-w-[340px] p-3.5 lg:mx-0 lg:w-[290px] lg:max-w-[290px] lg:p-4"
+          : "cinematic-glass w-full p-6 sm:p-7 lg:p-8"
+      }
+    >
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <span className="min-w-0 truncate rounded-full border border-white/25 bg-transparent px-2.5 py-0.5 text-[9px] leading-tight font-semibold tracking-wide text-[#E7AD4E] uppercase">
+          {currentStage?.badge}
+        </span>
+        <button
+          type="button"
+          onClick={() => setShowClipModal(true)}
+          aria-label={`Play 10 second video clip for ${currentStage?.title}`}
+          className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-transparent px-2 py-0.5 text-[10px] font-medium text-[#FFF7EC] transition hover:border-white/45 hover:bg-white/[0.10]"
+        >
+          <Play className="h-2.5 w-2.5 fill-current" />
+          <span>10s Clip</span>
+        </button>
+      </div>
+
+      {isHero ? (
+        <h1 className="font-display text-lg leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-xl">
+          {currentStage?.title}
+        </h1>
+      ) : (
+        <h2 className="font-display text-2xl leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-3xl">
+          {currentStage?.title}
+        </h2>
+      )}
+
+      {urduHeadline && activeStage === 0 && (
+        <p className="font-urdu mt-0.5 text-sm text-[#E7AD4E]" lang="ur" dir="rtl">
+          {urduHeadline}
+        </p>
+      )}
+
+      <p
+        className={
+          isHero
+            ? "mt-1.5 line-clamp-3 text-xs leading-snug text-[#FFF7EC]/92"
+            : "mt-3 text-sm leading-relaxed text-[#FFF7EC]/88"
+        }
+      >
+        {currentStage?.description}
+      </p>
+
+      {stages.length > 1 && (
+        <div
+          className={isHero ? "mt-2.5 flex items-center gap-1.5" : "mt-4 flex items-center gap-1.5"}
+          aria-label="Scene chapter progress"
+        >
+          {stages.map((st, idx) => (
+            <span
+              key={st.badge}
+              className={`h-1 rounded-full transition-all duration-300 ${
+                idx === activeStage ? "w-6 bg-[#E7AD4E]" : "w-2 bg-white/30"
+              }`}
+            />
+          ))}
+        </div>
+      )}
+
+      {actions && (
+        <div className={isHero ? "mt-3 flex flex-wrap gap-2" : "mt-5 flex flex-wrap gap-3"}>
+          {actions}
+        </div>
+      )}
+    </div>
+  );
 
   return (
     <section
       ref={containerRef}
       aria-label={currentStage?.title ?? alt}
-      className="relative w-full bg-[#101010]"
+      className={
+        isHero
+          ? "relative w-full bg-[#101010]"
+          : "relative w-full border-y border-white/10 bg-[#12100E] py-12 sm:py-16 lg:py-20"
+      }
     >
-      <div
-        ref={pinRef}
-        className="relative flex w-full flex-col justify-between bg-[#101010] lg:block lg:h-[calc(100svh-5rem)] lg:overflow-hidden"
-      >
-        {/* Visual Stage: Uncropped 16:9 on mobile/portrait tablets; full-bleed stage below sticky nav on desktop */}
+      {isHero ? (
         <div
-          ref={stageBoxRef}
-          className="relative aspect-video w-full overflow-hidden bg-black lg:aspect-auto lg:h-full"
+          ref={pinRef}
+          className="relative flex w-full flex-col justify-between bg-[#101010] lg:block lg:h-[calc(100svh-5rem)] lg:overflow-hidden"
         >
-          <Image
-            src={posterWebp}
-            alt={alt}
-            fill
-            sizes="100vw"
-            priority={preloadImmediate}
-            className="object-cover"
-          />
-
-          {!reducedMotion && (
-            <canvas
-              ref={canvasRef}
-              aria-hidden="true"
-              className="absolute inset-0 h-full w-full"
-            />
-          )}
-
-          {/* Scroll Stage Progress Line */}
+          {visualMedia}
           <div
-            aria-hidden="true"
-            className="absolute right-0 bottom-0 left-0 z-20 h-1 bg-white/10"
+            className={`relative z-10 w-full px-3 py-3 sm:px-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-5 lg:py-0 lg:flex ${heroAlign}`}
           >
+            {storyCard}
+          </div>
+        </div>
+      ) : (
+        <div ref={pinRef} className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-10">
             <div
-              ref={progressBarRef}
-              className="h-full origin-left bg-gradient-to-r from-[#C72026] via-[#F47A20] to-[#E7AD4E]"
-              style={{ transform: "scaleX(0)" }}
-            />
-          </div>
-        </div>
-
-        {/* Compact Corner-Anchored Crystal-Clear Glass Card (~290px on desktop, docked below 16:9 frame on mobile/portrait) */}
-        <div
-          className={`relative z-10 w-full px-3 py-3 sm:px-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-5 lg:py-0 ${
-            align === "right" ? "lg:flex lg:justify-end" : "lg:flex lg:justify-start"
-          }`}
-        >
-          <div className="cinematic-glass-card lg:pointer-events-auto mx-auto w-full max-w-[340px] p-3.5 lg:mx-0 lg:w-[290px] lg:max-w-[290px] lg:p-4">
-            <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="min-w-0 truncate rounded-full border border-white/25 bg-transparent px-2 py-0.5 text-[9px] leading-tight font-semibold tracking-wide text-[#E7AD4E] uppercase">
-                {currentStage?.badge}
-              </span>
-              <button
-                type="button"
-                onClick={() => setShowClipModal(true)}
-                aria-label={`Play 10 second video clip for ${currentStage?.title}`}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-transparent px-2 py-0.5 text-[10px] font-medium text-[#FFF7EC] transition hover:border-white/45 hover:bg-white/[0.10]"
-              >
-                <Play className="h-2.5 w-2.5 fill-current" />
-                <span>10s Clip</span>
-              </button>
+              className={`order-1 ${
+                videoOnRight ? "lg:order-2 lg:col-span-7" : "lg:order-1 lg:col-span-7"
+              }`}
+            >
+              {visualMedia}
             </div>
-
-            {variant === "hero" ? (
-              <h1 className="font-display text-lg leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-xl">
-                {currentStage?.title}
-              </h1>
-            ) : (
-              <h2 className="font-display text-lg leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-xl">
-                {currentStage?.title}
-              </h2>
-            )}
-
-            {urduHeadline && activeStage === 0 && (
-              <p className="font-urdu mt-0.5 text-sm text-[#E7AD4E]" lang="ur" dir="rtl">
-                {urduHeadline}
-              </p>
-            )}
-
-            <p className="mt-1.5 line-clamp-3 text-xs leading-snug text-[#FFF7EC]/92">
-              {currentStage?.description}
-            </p>
-
-            {stages.length > 1 && (
-              <div className="mt-2.5 flex items-center gap-1.5" aria-label="Scene chapter progress">
-                {stages.map((st, idx) => (
-                  <span
-                    key={st.badge}
-                    className={`h-1 rounded-full transition-all duration-300 ${
-                      idx === activeStage ? "w-5 bg-[#E7AD4E]" : "w-2 bg-white/30"
-                    }`}
-                  />
-                ))}
-              </div>
-            )}
-
-            {actions && <div className="mt-3 flex flex-wrap gap-2">{actions}</div>}
+            <div
+              className={`order-2 ${
+                videoOnRight ? "lg:order-1 lg:col-span-5" : "lg:order-2 lg:col-span-5"
+              }`}
+            >
+              {storyCard}
+            </div>
           </div>
         </div>
-      </div>
+      )}
 
       {/* Optional Silent Clip Modal Fallback */}
       {showClipModal && (

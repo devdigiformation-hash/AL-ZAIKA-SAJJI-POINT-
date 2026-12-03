@@ -142,14 +142,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SCENE 2 — COOKING / CRAFT WITH ZIGZAG STORYTELLING */}
+      {/* SCENE 2 — COOKING / CRAFT: VIDEO ON RIGHT (60%), CONTENT ON LEFT (40%) */}
       <CinematicScrollSection
         sceneId="scene-2"
         frameCount={scene2.frameCount}
         posterWebp={scene2.posterWebp}
         videoMp4={scene2.videoMp4}
         alt={scene2.alt}
-        variant="craft-zigzag"
+        variant="split-right"
         stages={[
           {
             badge: "01 • STEEL HOOKS & CHARCOAL",
@@ -208,14 +208,14 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* SCENE 3 — DINING / TASTE & ILLUMINATED LOGO */}
+      {/* SCENE 3 — DINING: VIDEO ON LEFT (60%), CONTENT ON RIGHT (40%) */}
       <CinematicScrollSection
         sceneId="scene-3"
         frameCount={scene3.frameCount}
         posterWebp={scene3.posterWebp}
         videoMp4={scene3.videoMp4}
         alt={scene3.alt}
-        variant="dining"
+        variant="split-left"
         stages={[
           {
             badge: "01 • TWIN WHOLE SAJJI TABLE",

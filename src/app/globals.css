@@ -66,6 +66,7 @@ h1, h2, h3, .font-display {
   );
 }
 
+.cinematic-glass,
 .cinematic-glass-card,
 .glass-panel {
   background: rgba(255, 255, 255, 0.015);
@@ -78,6 +79,10 @@ h1, h2, h3, .font-display {
     inset 0 1px 0 rgba(255, 255, 255, 0.10);
 }
 
+.cinematic-glass h1,
+.cinematic-glass h2,
+.cinematic-glass p,
+.cinematic-glass span,
 .cinematic-glass-card h1,
 .cinematic-glass-card h2,
 .cinematic-glass-card p,

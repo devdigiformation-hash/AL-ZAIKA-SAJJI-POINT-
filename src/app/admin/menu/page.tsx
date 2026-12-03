@@ -30,11 +30,15 @@ interface MenuRow {
 
 const VERIFIED_ASSETS = [
   { label: "None (Pending Upload)", value: "" },
-  { label: "Whole Chicken Sajji Platter", value: "/assets/menu/whole-chicken-sajji.webp" },
-  { label: "Twin Sajji & Rice Platter", value: "/assets/menu/sajji-platter-rice.webp" },
-  { label: "Aromatic Sajji Pulao Rice", value: "/assets/menu/sajji-pulao-rice.webp" },
-  { label: "Charcoal Hanging Sajji", value: "/assets/menu/charcoal-hanging-sajji.webp" },
-  { label: "Tandoori Naan & Chutney", value: "/assets/menu/tandoori-naan-chutney.webp" },
+  { label: "Signature Whole Chicken Sajji", value: "/assets/menu/signature-whole-chicken-sajji.webp" },
+  { label: "Twin Whole Sajji Family Feast", value: "/assets/menu/twin-sajji-family-dastarkhwan.webp" },
+  { label: "Charcoal-Basted Hanging Sajji", value: "/assets/menu/charcoal-hanging-sajji-special.webp" },
+  { label: "Half Chicken Sajji Portion", value: "/assets/menu/half-chicken-sajji-portion.webp" },
+  { label: "Aromatic Sajji Pulao Rice", value: "/assets/menu/zafrani-sajji-pulao-platter.webp" },
+  { label: "Tandoori Naan & Chutney Basket", value: "/assets/menu/tandoori-naan-chutney-basket.webp" },
+  { label: "Charcoal Chicken Seekh Kabab", value: "/assets/menu/charcoal-chicken-seekh-kabab.webp" },
+  { label: "Mint Chutney & Zeera Raita Duo", value: "/assets/menu/mint-chutney-raita-duo.webp" },
+  { label: "Fresh Mint Lime Cooler", value: "/assets/menu/fresh-lime-soda-mint.webp" },
 ];
 
 export default function AdminMenuPage() {

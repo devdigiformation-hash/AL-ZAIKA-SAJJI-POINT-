@@ -3,9 +3,10 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Trash2, Minus, Plus, ShieldCheck, ShoppingBag } from "lucide-react";
+import { Trash2, Minus, Plus, ShieldCheck, ShoppingBag, MessageCircle } from "lucide-react";
 import { useCart } from "@/context/CartContext";
 import { formatPKR } from "@/lib/format";
+import { buildWhatsAppOrderHref } from "@/lib/whatsapp-order";
 
 interface OrderCheckoutClientProps {
   settings: {
@@ -16,6 +17,7 @@ interface OrderCheckoutClientProps {
     taxPercent: number;
     promotionsEnabled: boolean;
     menuSampleMode: boolean;
+    whatsappNumber: string;
   };
   defaultUser?: {
     name: string;
@@ -454,10 +456,52 @@ export function OrderCheckoutClient({
         >
           {submitting
             ? "Submitting Order..."
-            : `Place ${orderMode === "ENQUIRY" ? "Order Request" : "Order"} (${formatPKR(
-                totalPKR
-              )})`}
+            : `Save Order Reference (${formatPKR(totalPKR)})`}
         </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            setError(null);
+            if (!customerName.trim() || !customerPhone.trim()) {
+              setError("Enter your name and Pakistani mobile number before opening WhatsApp.");
+              return;
+            }
+            if (orderMode === "DELIVERY" && deliveryAddress.trim().length < 8) {
+              setError("Enter a complete delivery address before opening WhatsApp.");
+              return;
+            }
+            const href = buildWhatsAppOrderHref(settings.whatsappNumber, {
+              customerName: customerName.trim(),
+              customerPhone: customerPhone.trim(),
+              orderMode,
+              pickupTime: orderMode !== "DELIVERY" ? pickupTime : undefined,
+              deliveryAddress: orderMode === "DELIVERY" ? deliveryAddress.trim() : undefined,
+              notes: notes.trim() || undefined,
+              items: items.map((i) => ({
+                title: i.title,
+                portion: i.portion,
+                quantity: i.quantity,
+                lineTotalPKR: i.unitPricePKR * i.quantity,
+                modifiers: i.selectedModifiers.map((m) => `${m.group}: ${m.option}`),
+                isSample: i.isSample,
+              })),
+              subtotalPKR,
+              deliveryFeePKR: deliveryFee,
+              taxPKR,
+              totalPKR,
+            });
+            window.open(href, "_blank", "noopener,noreferrer");
+          }}
+          className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#25D366]/60 bg-[#25D366]/12 px-5 py-3 text-sm font-semibold text-[#25D366] transition hover:bg-[#25D366] hover:text-[#101010]"
+        >
+          <MessageCircle className="h-4 w-4" />
+          <span>Open Formatted Order in WhatsApp</span>
+        </button>
+        <p className="text-center text-[11px] leading-snug text-[#FFF7EC]/55">
+          Clicking WhatsApp opens a pre-filled message with your items and total; your WhatsApp
+          order is only sent once you press Send inside WhatsApp.
+        </p>
       </form>
     </div>
   );

@@ -62,16 +62,16 @@ export default async function HomePage() {
           <>
             <Link
               href="/menu"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#C72026] px-5 py-3 text-sm font-semibold text-[#FFF7EC] shadow-lg shadow-[#C72026]/30 transition hover:bg-[#b01b21]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C72026] px-3 py-1.5 text-xs font-semibold text-[#FFF7EC] shadow-md shadow-[#C72026]/30 transition hover:bg-[#b01b21]"
             >
               <span>Explore Menu</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               href="/reservations"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E7AD4E]/50 bg-[#101010]/70 px-5 py-3 text-sm font-semibold text-[#E7AD4E] transition hover:bg-[#E7AD4E] hover:text-[#101010]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7AD4E]/50 bg-[#101010]/70 px-3 py-1.5 text-xs font-semibold text-[#E7AD4E] transition hover:bg-[#E7AD4E] hover:text-[#101010]"
             >
-              <CalendarCheck className="h-4 w-4" />
+              <CalendarCheck className="h-3.5 w-3.5" />
               <span>Reserve a Table</span>
             </Link>
           </>
@@ -173,10 +173,10 @@ export default async function HomePage() {
         actions={
           <Link
             href="/our-sajji"
-            className="inline-flex items-center gap-2 rounded-xl border border-[#E7AD4E]/50 bg-[#101010]/80 px-5 py-3 text-sm font-semibold text-[#E7AD4E] transition hover:bg-[#E7AD4E] hover:text-[#101010]"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7AD4E]/50 bg-[#101010]/80 px-3 py-1.5 text-xs font-semibold text-[#E7AD4E] transition hover:bg-[#E7AD4E] hover:text-[#101010]"
           >
-            <span>Discover Our Sajji Craft</span>
-            <ArrowRight className="h-4 w-4" />
+            <span>Our Sajji Craft</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         }
       />
@@ -243,14 +243,14 @@ export default async function HomePage() {
           <>
             <Link
               href="/order"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#C72026] px-5 py-3 text-sm font-semibold text-[#FFF7EC] shadow-lg shadow-[#C72026]/30 transition hover:bg-[#b01b21]"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-[#C72026] px-3 py-1.5 text-xs font-semibold text-[#FFF7EC] shadow-md shadow-[#C72026]/30 transition hover:bg-[#b01b21]"
             >
               <span>Order Now</span>
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
             <Link
               href="/reservations"
-              className="inline-flex items-center gap-2 rounded-xl border border-[#E7AD4E]/50 bg-[#101010]/70 px-5 py-3 text-sm font-semibold text-[#E7AD4E] transition hover:bg-[#E7AD4E] hover:text-[#101010]"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7AD4E]/50 bg-[#101010]/70 px-3 py-1.5 text-xs font-semibold text-[#E7AD4E] transition hover:bg-[#E7AD4E] hover:text-[#101010]"
             >
               <span>Request a Table</span>
             </Link>

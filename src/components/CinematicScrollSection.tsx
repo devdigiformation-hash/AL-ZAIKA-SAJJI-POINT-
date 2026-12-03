@@ -74,10 +74,13 @@ export function CinematicScrollSection({
 }: CinematicScrollSectionProps) {
   const containerRef = useRef<HTMLElement>(null);
   const pinRef = useRef<HTMLDivElement>(null);
+  const stageBoxRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const framesRef = useRef<(HTMLImageElement | null)[]>([]);
   const currentFrameIdxRef = useRef<number>(0);
+  const lastDrawnFrameRef = useRef<number>(-1);
+  const activeStageRef = useRef<number>(0);
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -86,8 +89,6 @@ export function CinematicScrollSection({
   );
   const [shouldLoad, setShouldLoad] = useState(preloadImmediate);
   const [activeStage, setActiveStage] = useState(0);
-  const [framesLoadedCount, setFramesLoadedCount] = useState(0);
-  const [totalTargetFrames, setTotalTargetFrames] = useState(frameCount);
   const [showClipModal, setShowClipModal] = useState(false);
 
   // Progressive visibility loading
@@ -103,13 +104,13 @@ export function CinematicScrollSection({
           io.disconnect();
         }
       },
-      { rootMargin: "1000px 0px" }
+      { rootMargin: "900px 0px" }
     );
     io.observe(el);
     return () => io.disconnect();
   }, [preloadImmediate, shouldLoad]);
 
-  // Frame preloader with mobile/low-memory stride safeguards
+  // Frame preloader with mobile/low-memory stride safeguards and zero per-frame React re-renders
   useEffect(() => {
     if (!shouldLoad || reducedMotion) return;
     let cancelled = false;
@@ -119,7 +120,9 @@ export function CinematicScrollSection({
       connection?: { saveData?: boolean };
     };
     const isNarrow = window.innerWidth < 768;
-    const lowMem = (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) || !!nav.connection?.saveData;
+    const lowMem =
+      (nav.deviceMemory !== undefined && nav.deviceMemory <= 2) ||
+      !!nav.connection?.saveData;
     const stride = isNarrow || lowMem ? 2 : 1;
 
     const indices: number[] = [];
@@ -132,31 +135,39 @@ export function CinematicScrollSection({
 
     framesRef.current = new Array(frameCount).fill(null);
 
-    const drawCurrent = () => {
+    const drawCurrent = (force = false) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       if (!ctx) return;
 
       const idx = currentFrameIdxRef.current;
+      let resolvedIdx = idx;
       let img = framesRef.current[idx];
       if (!img || !img.complete || img.naturalWidth === 0) {
-        // Fallback to nearest loaded frame
         for (let offset = 1; offset < frameCount; offset++) {
           const prev = framesRef.current[idx - offset];
           if (prev && prev.complete && prev.naturalWidth > 0) {
             img = prev;
+            resolvedIdx = idx - offset;
             break;
           }
           const next = framesRef.current[idx + offset];
           if (next && next.complete && next.naturalWidth > 0) {
             img = next;
+            resolvedIdx = idx + offset;
             break;
           }
         }
       }
-      if (img && img.complete && img.naturalWidth > 0) {
+      if (
+        img &&
+        img.complete &&
+        img.naturalWidth > 0 &&
+        (force || lastDrawnFrameRef.current !== resolvedIdx)
+      ) {
         drawImageCover(ctx, img, canvas.width, canvas.height);
+        lastDrawnFrameRef.current = resolvedIdx;
       }
     };
 
@@ -167,9 +178,11 @@ export function CinematicScrollSection({
         img.onload = () => {
           if (cancelled) return resolve();
           framesRef.current[frameNum - 1] = img;
-          setFramesLoadedCount((c) => c + 1);
-          if (frameNum === 1 || Math.abs(frameNum - 1 - currentFrameIdxRef.current) <= 2) {
-            drawCurrent();
+          if (
+            frameNum === 1 ||
+            Math.abs(frameNum - 1 - currentFrameIdxRef.current) <= 2
+          ) {
+            drawCurrent(true);
           }
           resolve();
         };
@@ -178,10 +191,6 @@ export function CinematicScrollSection({
       });
 
     (async () => {
-      if (!cancelled) {
-        setTotalTargetFrames(indices.length);
-      }
-      // Load keyframe 1 immediately, then load remaining in controlled 6-item batches
       await loadSingle(indices[0]);
       const rest = indices.slice(1);
       const batchSize = 6;
@@ -194,34 +203,37 @@ export function CinematicScrollSection({
     return () => {
       cancelled = true;
       framesRef.current = [];
+      lastDrawnFrameRef.current = -1;
     };
   }, [shouldLoad, reducedMotion, frameCount, sceneId]);
 
-  // Canvas responsive sizing
+  // Canvas responsive sizing matching the 16:9 box on mobile/portrait or full stage on desktop landscape
   useEffect(() => {
     const canvas = canvasRef.current;
-    const pin = pinRef.current;
-    if (!canvas || !pin || reducedMotion) return;
+    const stageBox = stageBoxRef.current;
+    if (!canvas || !stageBox || reducedMotion) return;
 
     const resize = () => {
-      const rect = pin.getBoundingClientRect();
+      const rect = stageBox.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.width = Math.max(1, Math.round(rect.width * dpr));
       canvas.height = Math.max(1, Math.round(rect.height * dpr));
+      lastDrawnFrameRef.current = -1;
       const ctx = canvas.getContext("2d");
       const img = framesRef.current[currentFrameIdxRef.current];
       if (ctx && img && img.complete && img.naturalWidth > 0) {
         drawImageCover(ctx, img, canvas.width, canvas.height);
+        lastDrawnFrameRef.current = currentFrameIdxRef.current;
       }
     };
 
     resize();
     const ro = new ResizeObserver(resize);
-    ro.observe(pin);
+    ro.observe(stageBox);
     return () => ro.disconnect();
   }, [reducedMotion]);
 
-  // GSAP ScrollTrigger scrub + pin
+  // GSAP ScrollTrigger scrub + pin aligned below sticky navbar
   useEffect(() => {
     if (reducedMotion) return;
     const container = containerRef.current;
@@ -230,47 +242,64 @@ export function CinematicScrollSection({
     if (!container || !pin || !canvas) return;
 
     const ctx = gsap.context(() => {
-      const scrubState = { frame: 0 };
       const st = ScrollTrigger.create({
         trigger: container,
-        start: "top top",
-        end: () => `+=${Math.round(window.innerHeight * 2.1)}`,
+        start: () => `top ${window.innerWidth >= 640 ? 80 : 64}`,
+        end: () => `+=${Math.round(window.innerHeight * 1.45)}`,
         pin: pin,
         pinSpacing: true,
-        scrub: 0.55,
+        scrub: 0.45,
         anticipatePin: 1,
+        fastScrollEnd: true,
         invalidateOnRefresh: true,
         onUpdate: (self) => {
           const p = self.progress;
-          scrubState.frame = Math.min(frameCount - 1, Math.max(0, Math.round(p * (frameCount - 1))));
-          currentFrameIdxRef.current = scrubState.frame;
+          const targetFrame = Math.min(
+            frameCount - 1,
+            Math.max(0, Math.round(p * (frameCount - 1)))
+          );
+          currentFrameIdxRef.current = targetFrame;
 
           if (progressBarRef.current) {
             progressBarRef.current.style.transform = `scaleX(${p})`;
           }
 
           const stageIdx = p < 0.34 ? 0 : p < 0.68 ? 1 : 2;
-          setActiveStage((prev) => (prev === stageIdx ? prev : stageIdx));
+          if (activeStageRef.current !== stageIdx) {
+            activeStageRef.current = stageIdx;
+            setActiveStage(stageIdx);
+          }
 
+          if (lastDrawnFrameRef.current === targetFrame) return;
           const c2d = canvas.getContext("2d");
           if (!c2d) return;
-          let img = framesRef.current[scrubState.frame];
+
+          let resolvedIdx = targetFrame;
+          let img = framesRef.current[targetFrame];
           if (!img || !img.complete || img.naturalWidth === 0) {
             for (let d = 1; d < frameCount; d++) {
-              const before = framesRef.current[scrubState.frame - d];
+              const before = framesRef.current[targetFrame - d];
               if (before && before.complete && before.naturalWidth > 0) {
                 img = before;
+                resolvedIdx = targetFrame - d;
                 break;
               }
-              const after = framesRef.current[scrubState.frame + d];
+              const after = framesRef.current[targetFrame + d];
               if (after && after.complete && after.naturalWidth > 0) {
                 img = after;
+                resolvedIdx = targetFrame + d;
                 break;
               }
             }
           }
-          if (img && img.complete && img.naturalWidth > 0) {
+          if (
+            img &&
+            img.complete &&
+            img.naturalWidth > 0 &&
+            lastDrawnFrameRef.current !== resolvedIdx
+          ) {
             drawImageCover(c2d, img, canvas.width, canvas.height);
+            lastDrawnFrameRef.current = resolvedIdx;
           }
         },
       });
@@ -280,9 +309,16 @@ export function CinematicScrollSection({
     return () => ctx.revert();
   }, [frameCount, reducedMotion]);
 
-  const currentStage = stages[Math.min(activeStage, stages.length - 1)] ?? stages[0];
+  const currentStage =
+    stages[Math.min(activeStage, stages.length - 1)] ?? stages[0];
   const isZigzag = variant === "craft-zigzag";
-  const align = isZigzag ? (activeStage % 2 === 1 ? "right" : "left") : currentStage?.align ?? "left";
+  const align = isZigzag
+    ? activeStage % 2 === 1
+      ? "right"
+      : "left"
+    : currentStage?.align === "center"
+    ? "left"
+    : currentStage?.align ?? "left";
 
   return (
     <section
@@ -292,118 +328,105 @@ export function CinematicScrollSection({
     >
       <div
         ref={pinRef}
-        className="relative flex min-h-[100svh] w-full items-end overflow-hidden pt-20 pb-10 sm:items-center sm:pt-24 sm:pb-12"
+        className="relative flex w-full flex-col justify-between bg-[#101010] lg:block lg:h-[calc(100svh-5rem)] lg:overflow-hidden"
       >
-        {/* High-res Poster Fallback Layer */}
-        <Image
-          src={posterWebp}
-          alt={alt}
-          fill
-          sizes="100vw"
-          priority={preloadImmediate}
-          className="object-cover"
-        />
-
-        {/* Deterministic Scrubbed Frame Canvas */}
-        {!reducedMotion && (
-          <canvas
-            ref={canvasRef}
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        )}
-
-        {/* Scrim for Guaranteed WCAG AA Contrast */}
+        {/* Visual Stage: Uncropped 16:9 on mobile/portrait tablets; full-bleed stage below sticky nav on desktop */}
         <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#101010] via-[#101010]/45 to-[#101010]/65 sm:bg-gradient-to-r sm:from-[#101010]/90 sm:via-[#101010]/45 sm:to-[#101010]/45"
-        />
-
-        {/* Scroll Stage Progress Line */}
-        <div
-          aria-hidden="true"
-          className="absolute right-0 bottom-0 left-0 z-20 h-1 bg-white/10"
+          ref={stageBoxRef}
+          className="relative aspect-video w-full overflow-hidden bg-black lg:aspect-auto lg:h-full"
         >
-          <div
-            ref={progressBarRef}
-            className="h-full origin-left bg-gradient-to-r from-[#C72026] via-[#F47A20] to-[#E7AD4E]"
-            style={{ transform: "scaleX(0)" }}
+          <Image
+            src={posterWebp}
+            alt={alt}
+            fill
+            sizes="100vw"
+            priority={preloadImmediate}
+            className="object-cover"
           />
+
+          {!reducedMotion && (
+            <canvas
+              ref={canvasRef}
+              aria-hidden="true"
+              className="absolute inset-0 h-full w-full"
+            />
+          )}
+
+          {/* Subtle bottom-edge gradient ONLY on desktop so 85%+ of footage remains bright & unobstructed */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-28 bg-gradient-to-t from-[#101010]/70 to-transparent lg:block"
+          />
+
+          {/* Scroll Stage Progress Line */}
+          <div
+            aria-hidden="true"
+            className="absolute right-0 bottom-0 left-0 z-20 h-1 bg-white/10"
+          >
+            <div
+              ref={progressBarRef}
+              className="h-full origin-left bg-gradient-to-r from-[#C72026] via-[#F47A20] to-[#E7AD4E]"
+              style={{ transform: "scaleX(0)" }}
+            />
+          </div>
         </div>
 
-        {/* Content Overlay Grid */}
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div
-            className={`flex w-full transition-all duration-500 ${
-              align === "right"
-                ? "justify-end"
-                : align === "center"
-                ? "justify-center text-center"
-                : "justify-start"
-            }`}
-          >
-            <div className="glass-panel max-w-xl rounded-3xl p-6 shadow-2xl shadow-black/60 sm:p-8">
-              <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-2 rounded-full border border-[#E7AD4E]/40 bg-[#C72026]/20 px-3 py-1 text-xs font-semibold tracking-wider text-[#E7AD4E] uppercase">
-                  {currentStage?.badge}
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setShowClipModal(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-xs font-medium text-[#FFF7EC]/85 transition hover:border-[#E7AD4E]/60 hover:text-[#E7AD4E]"
-                >
-                  <Play className="h-3.5 w-3.5 fill-current" />
-                  <span>Play 10s Clip</span>
-                </button>
-              </div>
-
-              {variant === "hero" ? (
-                <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-[#FFF7EC] sm:text-5xl lg:text-6xl">
-                  {currentStage?.title}
-                </h1>
-              ) : (
-                <h2 className="font-display text-3xl leading-[1.1] font-bold tracking-tight text-[#FFF7EC] sm:text-4xl lg:text-5xl">
-                  {currentStage?.title}
-                </h2>
-              )}
-
-              {urduHeadline && activeStage === 0 && (
-                <p
-                  className="font-urdu mt-2 text-lg text-[#E7AD4E]"
-                  lang="ur"
-                  dir="rtl"
-                >
-                  {urduHeadline}
-                </p>
-              )}
-
-              <p className="mt-4 text-sm leading-relaxed text-[#FFF7EC]/85 sm:text-base">
-                {currentStage?.description}
-              </p>
-
-              {/* Stage indicator pills for manual/accessible inspection */}
-              {stages.length > 1 && (
-                <div className="mt-5 flex items-center gap-2" aria-label="Scene chapter progress">
-                  {stages.map((st, idx) => (
-                    <span
-                      key={st.badge}
-                      className={`h-1.5 rounded-full transition-all duration-300 ${
-                        idx === activeStage
-                          ? "w-8 bg-[#E7AD4E]"
-                          : "w-3 bg-white/25"
-                      }`}
-                    />
-                  ))}
-                  {!reducedMotion && framesLoadedCount < totalTargetFrames && (
-                    <span className="ml-auto text-[11px] text-[#FFF7EC]/55">
-                      Loading frames {Math.min(100, Math.round((framesLoadedCount / totalTargetFrames) * 100))}%
-                    </span>
-                  )}
-                </div>
-              )}
-
-              {actions && <div className="mt-6 flex flex-wrap gap-3">{actions}</div>}
+        {/* Compact Corner-Anchored Story Card (~285px on desktop, docked below 16:9 frame on mobile/portrait) */}
+        <div
+          className={`relative z-10 w-full px-3 py-3 sm:px-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-5 lg:py-0 ${
+            align === "right" ? "lg:flex lg:justify-end" : "lg:flex lg:justify-start"
+          }`}
+        >
+          <div className="glass-panel lg:pointer-events-auto mx-auto w-full max-w-[360px] rounded-2xl border border-[#E7AD4E]/30 bg-[#101010]/85 p-3.5 shadow-2xl shadow-black/70 backdrop-blur-md lg:mx-0 lg:w-[290px] lg:max-w-[290px] lg:p-4">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center rounded-full border border-[#E7AD4E]/40 bg-[#C72026]/25 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#E7AD4E] uppercase">
+                {currentStage?.badge}
+              </span>
+              <button
+                type="button"
+                onClick={() => setShowClipModal(true)}
+                aria-label={`Play 10 second video clip for ${currentStage?.title}`}
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[10px] font-medium text-[#FFF7EC]/85 transition hover:border-[#E7AD4E]/60 hover:text-[#E7AD4E]"
+              >
+                <Play className="h-2.5 w-2.5 fill-current" />
+                <span>10s Clip</span>
+              </button>
             </div>
+
+            {variant === "hero" ? (
+              <h1 className="font-display text-xl leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-2xl">
+                {currentStage?.title}
+              </h1>
+            ) : (
+              <h2 className="font-display text-xl leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-2xl">
+                {currentStage?.title}
+              </h2>
+            )}
+
+            {urduHeadline && activeStage === 0 && (
+              <p className="font-urdu mt-0.5 text-sm text-[#E7AD4E]" lang="ur" dir="rtl">
+                {urduHeadline}
+              </p>
+            )}
+
+            <p className="mt-1.5 line-clamp-3 text-xs leading-snug text-[#FFF7EC]/82">
+              {currentStage?.description}
+            </p>
+
+            {stages.length > 1 && (
+              <div className="mt-2.5 flex items-center gap-1.5" aria-label="Scene chapter progress">
+                {stages.map((st, idx) => (
+                  <span
+                    key={st.badge}
+                    className={`h-1 rounded-full transition-all duration-300 ${
+                      idx === activeStage ? "w-5 bg-[#E7AD4E]" : "w-2 bg-white/25"
+                    }`}
+                  />
+                ))}
+              </div>
+            )}
+
+            {actions && <div className="mt-3 flex flex-wrap gap-2">{actions}</div>}
           </div>
         </div>
       </div>

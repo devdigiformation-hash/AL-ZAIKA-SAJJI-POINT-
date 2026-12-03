@@ -37,6 +37,7 @@ export default async function OrderPage() {
           taxPercent: settings.taxPercent,
           promotionsEnabled: settings.promotionsEnabled,
           menuSampleMode: settings.menuSampleMode,
+          whatsappNumber: settings.whatsappNumber,
         }}
         defaultUser={session ? { name: session.name, email: session.email } : null}
       />

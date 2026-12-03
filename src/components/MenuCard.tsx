@@ -24,14 +24,14 @@ export interface MenuCardItem {
 export function MenuCard({ item }: { item: MenuCardItem }) {
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-[#181615] transition-all hover:border-[#E7AD4E]/45 hover:shadow-xl hover:shadow-black/50">
-      <Link href={`/menu/${item.slug}`} className="relative block aspect-[4/3] w-full overflow-hidden bg-[#101010]">
+      <Link href={`/menu/${item.slug}`} className="relative block aspect-square w-full overflow-hidden bg-[#101010]">
         {item.imageUrl ? (
           <Image
             src={item.imageUrl}
             alt={item.title}
             fill
             sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-            className="object-cover transition-transform duration-500 group-hover:scale-105"
+            className="object-cover object-center transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
           <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#1d1917] to-[#101010] p-6 text-center">

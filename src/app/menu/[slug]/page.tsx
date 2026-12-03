@@ -41,14 +41,14 @@ export default async function MenuItemPage({
 
       <div className="grid gap-10 lg:grid-cols-2">
         {/* Image Container */}
-        <div className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-white/10 bg-[#181615]">
+        <div className="relative aspect-square overflow-hidden rounded-3xl border border-white/10 bg-[#181615]">
           {item.imageUrl ? (
             <Image
               src={item.imageUrl}
               alt={item.title}
               fill
               sizes="(max-width: 1024px) 100vw, 50vw"
-              className="object-cover"
+              className="object-cover object-center"
               priority
             />
           ) : (

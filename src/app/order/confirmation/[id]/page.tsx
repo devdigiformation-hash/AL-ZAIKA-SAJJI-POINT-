@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 import { getSessionUser, isStaffRole } from "@/lib/auth";
 import { getRestaurantSettings } from "@/lib/settings";
 import { verifyOrderAccessToken } from "@/lib/order-access";
-import { buildWhatsAppHref } from "@/lib/constants";
+import { buildWhatsAppOrderHref } from "@/lib/whatsapp-order";
 import { formatKarachiDateTime, formatPKR, getPhoneLast4 } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
@@ -60,10 +60,35 @@ export default async function OrderConfirmationPage({
     );
   }
 
-  const waHref = buildWhatsAppHref(
-    settings.whatsappNumber,
-    `Assalam-o-Alaikum, following up on Alzaika Sajji Point order ${order.orderCode}.`
-  );
+  const waHref = buildWhatsAppOrderHref(settings.whatsappNumber, {
+    orderCode: order.orderCode,
+    customerName: order.customerName,
+    customerPhone: order.customerPhone,
+    orderMode: order.orderMode,
+    pickupTime: order.pickupTime,
+    deliveryAddress: order.deliveryAddress,
+    notes: order.notes,
+    items: order.items.map((item) => {
+      const mods = Array.isArray(item.modifiersSnapshot)
+        ? (item.modifiersSnapshot as Array<{ group?: string; option?: string }>).map(
+            (m) => `${m.group ?? ""}: ${m.option ?? ""}`
+          )
+        : [];
+      return {
+        title: item.titleSnapshot,
+        portion: item.portionSnapshot,
+        quantity: item.quantity,
+        lineTotalPKR: item.lineTotalPKR,
+        modifiers: mods,
+        isSample: item.isSampleSnapshot,
+      };
+    }),
+    subtotalPKR: order.subtotalPKR,
+    deliveryFeePKR: order.deliveryFeePKR,
+    taxPKR: order.taxPKR,
+    discountPKR: order.discountPKR,
+    totalPKR: order.totalPKR,
+  });
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
@@ -181,7 +206,7 @@ export default async function OrderConfirmationPage({
             className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-sm font-semibold text-[#101010] transition hover:bg-[#20bd5a]"
           >
             <MessageCircle className="h-4 w-4" />
-            <span>Send Reference on WhatsApp</span>
+            <span>Open Itemized Order in WhatsApp</span>
           </a>
           <Link
             href="/menu"
@@ -190,6 +215,10 @@ export default async function OrderConfirmationPage({
             Back to Menu
           </Link>
         </div>
+        <p className="mt-3 text-xs text-[#FFF7EC]/60">
+          Your order reference is saved above. Opening WhatsApp pre-fills your items, quantities,
+          and total — your message is only sent once you tap Send inside WhatsApp.
+        </p>
       </div>
     </div>
   );

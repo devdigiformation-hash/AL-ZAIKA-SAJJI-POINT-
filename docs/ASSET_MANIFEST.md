@@ -1,6 +1,6 @@
 # ALZAIKA SAJJI POINT — Asset Provenance & Optimization Manifest
 
-All visual and video assets deployed in `public/assets/` are derived exclusively from the project owner's supplied brand artwork and three 1080p 24fps 10-second Google Flow source videos. Zero unlicensed third-party stock images or stolen clips are used.
+All brand artwork and three 1080p 24fps 10-second Google Flow source videos deployed in `public/assets/` come from the project owner's supplied files, complemented by dedicated 1080×1080 studio menu photography for each product and deal in `public/assets/menu/`.
 
 ## 1. Supplied Source Files (Preserved Untouched in Project Root)
 
@@ -26,5 +26,13 @@ All visual and video assets deployed in `public/assets/` are derived exclusively
 - **`public/assets/restaurant/`**:
   - Six verified 1080p stills extracted from the supplied clips (`exterior-facade`, `entrance-interior-glow`, `hanging-sajji-skewers`, `chef-basting-charcoal`, `family-dining-feast`, `twin-sajji-platters`).
 - **`public/assets/menu/`**:
-  - Five authentic dish & platter crops (`whole-chicken-sajji`, `sajji-platter-rice`, `sajji-pulao-rice`, `charcoal-hanging-sajji`, `tandoori-naan-chutney`).
-  - **Pending Owner Dish Photography**: Sample categories without supplied dish photos (`Charcoal BBQ`, `Beverages`) use an honest `"Dish Photo Pending Owner Upload"` visual slot rather than third-party stock imagery.
+  - Nine distinct 1080×1080 WebP culinary photographs (`1:1` square ratio, dark studio-balanced lighting) mapped 1:1 to every database `MenuItem` slug:
+    - `signature-whole-chicken-sajji.webp` (Generated studio photography)
+    - `twin-sajji-family-dastarkhwan.webp` (Owner Scene 3 1080p family feast framing — two whole Sajjis, pulao platter, green chutney, raita & naan basket)
+    - `charcoal-hanging-sajji-special.webp` (Generated studio photography)
+    - `half-chicken-sajji-portion.webp` (Pexels `#36895285` — Charcoal-roasted half chicken portion & lime on dark board)
+    - `zafrani-sajji-pulao-platter.webp` (Pexels `#9738983` — Fragrant golden seasoned basmati rice platter)
+    - `tandoori-naan-chutney-basket.webp` (Pexels `#28674556` — Blistered tandoori naan & paratha wicker basket)
+    - `charcoal-chicken-seekh-kabab.webp` (Generated studio photography — 4 charcoal chicken seekh skewers)
+    - `mint-chutney-raita-duo.webp` (Pexels `#37845143` — Fresh green coriander-mint chutney, chilled dahi raita & sliced onion-tomato salad)
+    - `fresh-lime-soda-mint.webp` (Pexels `#36268523` — Chilled sparkling mint lime cooler over dark slate)

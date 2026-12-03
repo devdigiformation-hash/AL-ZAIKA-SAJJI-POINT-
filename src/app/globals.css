@@ -66,11 +66,25 @@ h1, h2, h3, .font-display {
   );
 }
 
+.cinematic-glass-card,
 .glass-panel {
-  background: rgba(16, 16, 16, 0.72);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(231, 173, 78, 0.18);
+  background: rgba(255, 255, 255, 0.015);
+  backdrop-filter: blur(1px);
+  -webkit-backdrop-filter: blur(1px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 20px;
+  box-shadow:
+    0 8px 24px rgba(0, 0, 0, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.cinematic-glass-card h1,
+.cinematic-glass-card h2,
+.cinematic-glass-card p,
+.cinematic-glass-card span {
+  text-shadow:
+    0 1px 3px rgba(0, 0, 0, 0.90),
+    0 2px 10px rgba(0, 0, 0, 0.65);
 }
 
 @media (prefers-reduced-motion: reduce) {

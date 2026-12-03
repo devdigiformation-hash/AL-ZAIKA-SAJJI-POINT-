@@ -352,12 +352,6 @@ export function CinematicScrollSection({
             />
           )}
 
-          {/* Subtle bottom-edge gradient ONLY on desktop so 85%+ of footage remains bright & unobstructed */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-x-0 bottom-0 hidden h-28 bg-gradient-to-t from-[#101010]/70 to-transparent lg:block"
-          />
-
           {/* Scroll Stage Progress Line */}
           <div
             aria-hidden="true"
@@ -371,22 +365,22 @@ export function CinematicScrollSection({
           </div>
         </div>
 
-        {/* Compact Corner-Anchored Story Card (~285px on desktop, docked below 16:9 frame on mobile/portrait) */}
+        {/* Compact Corner-Anchored Crystal-Clear Glass Card (~290px on desktop, docked below 16:9 frame on mobile/portrait) */}
         <div
           className={`relative z-10 w-full px-3 py-3 sm:px-6 lg:pointer-events-none lg:absolute lg:inset-x-0 lg:bottom-5 lg:py-0 ${
             align === "right" ? "lg:flex lg:justify-end" : "lg:flex lg:justify-start"
           }`}
         >
-          <div className="glass-panel lg:pointer-events-auto mx-auto w-full max-w-[360px] rounded-2xl border border-[#E7AD4E]/30 bg-[#101010]/85 p-3.5 shadow-2xl shadow-black/70 backdrop-blur-md lg:mx-0 lg:w-[290px] lg:max-w-[290px] lg:p-4">
+          <div className="cinematic-glass-card lg:pointer-events-auto mx-auto w-full max-w-[340px] p-3.5 lg:mx-0 lg:w-[290px] lg:max-w-[290px] lg:p-4">
             <div className="mb-1.5 flex items-center justify-between gap-2">
-              <span className="inline-flex items-center rounded-full border border-[#E7AD4E]/40 bg-[#C72026]/25 px-2 py-0.5 text-[10px] font-semibold tracking-wider text-[#E7AD4E] uppercase">
+              <span className="min-w-0 truncate rounded-full border border-white/25 bg-transparent px-2 py-0.5 text-[9px] leading-tight font-semibold tracking-wide text-[#E7AD4E] uppercase">
                 {currentStage?.badge}
               </span>
               <button
                 type="button"
                 onClick={() => setShowClipModal(true)}
                 aria-label={`Play 10 second video clip for ${currentStage?.title}`}
-                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/15 bg-black/50 px-2 py-0.5 text-[10px] font-medium text-[#FFF7EC]/85 transition hover:border-[#E7AD4E]/60 hover:text-[#E7AD4E]"
+                className="inline-flex shrink-0 items-center gap-1 rounded-full border border-white/25 bg-transparent px-2 py-0.5 text-[10px] font-medium text-[#FFF7EC] transition hover:border-white/45 hover:bg-white/[0.10]"
               >
                 <Play className="h-2.5 w-2.5 fill-current" />
                 <span>10s Clip</span>
@@ -394,11 +388,11 @@ export function CinematicScrollSection({
             </div>
 
             {variant === "hero" ? (
-              <h1 className="font-display text-xl leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-2xl">
+              <h1 className="font-display text-lg leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-xl">
                 {currentStage?.title}
               </h1>
             ) : (
-              <h2 className="font-display text-xl leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-2xl">
+              <h2 className="font-display text-lg leading-tight font-bold tracking-tight text-[#FFF7EC] sm:text-xl">
                 {currentStage?.title}
               </h2>
             )}
@@ -409,7 +403,7 @@ export function CinematicScrollSection({
               </p>
             )}
 
-            <p className="mt-1.5 line-clamp-3 text-xs leading-snug text-[#FFF7EC]/82">
+            <p className="mt-1.5 line-clamp-3 text-xs leading-snug text-[#FFF7EC]/92">
               {currentStage?.description}
             </p>
 
@@ -419,7 +413,7 @@ export function CinematicScrollSection({
                   <span
                     key={st.badge}
                     className={`h-1 rounded-full transition-all duration-300 ${
-                      idx === activeStage ? "w-5 bg-[#E7AD4E]" : "w-2 bg-white/25"
+                      idx === activeStage ? "w-5 bg-[#E7AD4E]" : "w-2 bg-white/30"
                     }`}
                   />
                 ))}
